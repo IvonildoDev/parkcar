@@ -1,59 +1,91 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useUser } from '@/contexts/UserContext';
+import { Redirect, Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
 function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
+  name: React.ComponentProps<typeof Ionicons>['name'];
   color: string;
 }) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
+  return <Ionicons size={24} style={{ marginBottom: -3 }} {...props} />;
 }
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { user } = useUser();
+  const insets = useSafeAreaInsets();
+  const isAdmin = user?.role === 'admin';
+  const bottomInset = Math.max(insets.bottom, 12);
+
+  if (!user) {
+    return <Redirect href="/(auth)/login" />;
+  }
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
+        tabBarActiveTintColor: '#1D4ED8',
+        tabBarInactiveTintColor: '#6B7280',
+        tabBarStyle: {
+          backgroundColor: '#FFFFFF',
+          borderTopColor: '#E5E7EB',
+          borderTopWidth: 1,
+          height: 60 + bottomInset,
+          paddingBottom: bottomInset,
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+        },
+        headerShown: false,
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
+          title: 'Dashboard',
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color }) => <TabBarIcon name="stats-chart" color={color as string} />,
         }}
       />
       <Tabs.Screen
-        name="two"
+        name="register"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
+          title: 'Registrar',
+          tabBarIcon: ({ color }) => <TabBarIcon name="add-circle" color={color as string} />,
         }}
       />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'Pendentes',
+          tabBarIcon: ({ color }) => <TabBarIcon name="time-outline" color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="cash"
+        options={{
+          title: 'Caixa',
+          tabBarIcon: ({ color }) => <TabBarIcon name="wallet-outline" color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="operators"
+        options={{
+          title: 'Equipe',
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color }) => <TabBarIcon name="people-outline" color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="config"
+        options={{
+          title: 'Config.',
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color }) => <TabBarIcon name="options-outline" color={color as string} />,
+        }}
+      />
+      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
 }
